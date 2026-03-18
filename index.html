@@ -1,0 +1,87 @@
+---
+layout: default
+title: Blog Garden
+permalink: /blog-garden/
+---
+
+<link rel="stylesheet" href="{{ '/blog-garden/style.css' | relative_url }}">
+
+{{- /*
+  Inject tag data for BlogGarden.
+  This block is processed by Jekyll at build time — the resulting <script> tag
+  contains plain JSON that script.js reads via window.BLOG_GARDEN_DATA.
+*/ -}}
+<script>
+window.BLOG_GARDEN_DATA = [
+  {%- for tag in site.tags -%}
+    {%- assign tag_key = tag[0] | downcase | replace: ' ', '-' -%}
+    {%- assign posts   = tag[1] -%}
+    {%- comment %} Collect co-occurring tags across all posts using this tag {%- endcomment -%}
+    {%- assign related = '' | split: '' -%}
+    {%- for post in posts -%}
+      {%- for ptag in post.tags -%}
+        {%- assign ptag_key = ptag | downcase | replace: ' ', '-' -%}
+        {%- unless ptag_key == tag_key or related contains ptag_key -%}
+          {%- assign related = related | push: ptag_key -%}
+        {%- endunless -%}
+      {%- endfor -%}
+    {%- endfor -%}
+    {
+      "name":  {{ tag[0]    | jsonify }},
+      "count": {{ posts.size }},
+      "related": [
+        {%- for r in related limit: 5 -%}
+          {{ r | jsonify }}{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }{% unless forloop.last %},{% endunless %}
+  {%- endfor %}
+];
+window.BLOG_GARDEN_BACK_URL = '/play/';
+</script>
+
+<div class="blog-garden-container">
+    <div class="garden-header">
+        <h1>🌱 Blog Garden</h1>
+        <p>Watch your blog tags grow and connect in this retro farming paradise!</p>
+        <div class="garden-controls">
+            <button id="water-plants"  class="garden-btn water-btn">💧 Water Plants</button>
+            <button id="harvest-crops" class="garden-btn harvest-btn">🌾 Harvest</button>
+            <button id="plant-seeds"   class="garden-btn plant-btn">🌱 Plant Seeds</button>
+            <button id="back-to-play"  class="garden-btn back-btn">← Back to Play</button>
+        </div>
+        <div class="stats-panel">
+            <div class="stat"><span class="stat-icon">💰</span><span id="coins">150</span> Coins</div>
+            <div class="stat"><span class="stat-icon">⭐</span><span id="experience">42</span> XP</div>
+            <div class="stat"><span class="stat-icon">🏆</span><span id="level">3</span> Level</div>
+        </div>
+    </div>
+
+    <div class="garden-field" id="garden-field">
+        <div class="zoom-controls">
+            <span class="zoom-label">Zoom:</span>
+            <button id="zoom-in"  class="zoom-btn">+</button>
+            <button id="zoom-out" class="zoom-btn">−</button>
+        </div>
+        <div class="garden-viewport" id="garden-viewport">
+            <div class="field-background"></div>
+            <div class="plants-container"     id="plants-container"></div>
+            <div class="connections-container" id="connections-container"></div>
+            <div class="decoration fence" style="top: 10px; left: 20px;">🏠</div>
+            <div class="decoration fence" style="top: 20px; right: 30px;">🌳</div>
+            <div class="decoration fence" style="bottom: 30px; left: 40px;">🐄</div>
+            <div class="decoration fence" style="bottom: 40px; right: 50px;">🐓</div>
+            <div class="decoration cloud" style="top: 50px; left: 100px;">☁️</div>
+            <div class="decoration cloud" style="top: 80px; right: 120px;">☁️</div>
+        </div>
+    </div>
+
+    <div class="info-panel">
+        <h3>🏷️ Tag Details</h3>
+        <div id="tag-info">
+            <p>Click on a plant to learn more about this tag!</p>
+        </div>
+    </div>
+</div>
+
+<script src="{{ '/blog-garden/script.js' | relative_url }}"></script>
